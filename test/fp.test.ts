@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { frequenciesBy, groupBy, mapValues, pluck, uniq } from '../src/common/fp';
+import { frequenciesBy, groupBy, iterateWhile, mapValues, pluck, sumBy, uniq } from '../src/common/fp';
+import { addDays } from '../src/common/week';
 
 test('groupBy: группы по ключу, порядок внутри сохранён, аргумент не тронут', () => {
   const xs = [1, 2, 3, 4, 5];
@@ -21,4 +22,18 @@ test('pluck и uniq', () => {
 
 test('mapValues: те же ключи, новые значения', () => {
   assert.deepEqual(mapValues({ a: [1, 2], b: [3] }, (v, k) => `${k}:${v.length}`), { a: 'a:2', b: 'b:1' });
+});
+
+test('sumBy: сумма по ключевой функции, пустой массив — 0', () => {
+  assert.equal(sumBy([{ a: 2 }, { a: 3 }], (x) => x.a), 5);
+  assert.equal(sumBy([], () => 1), 0);
+});
+
+test('iterateWhile: range как частный случай и шаг по датам', () => {
+  assert.deepEqual(iterateWhile(0, (n) => n + 1, (n) => n < 4), [0, 1, 2, 3]);
+  assert.deepEqual(iterateWhile(5, (n) => n + 1, (n) => n < 5), []);
+  assert.deepEqual(
+    iterateWhile('2026-12-07', (d) => addDays(d, 7), (d) => d <= '2026-12-21'),
+    ['2026-12-07', '2026-12-14', '2026-12-21'],
+  );
 });
