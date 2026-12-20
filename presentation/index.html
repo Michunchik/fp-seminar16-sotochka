@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Семинар 16 — функциональные инструменты в коде «Соточки»</title>
+<meta name="viewport" content="width=1280"><style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9dce3; font-family: Inter, "Segoe UI", Roboto, sans-serif; color: #1d2330; }
+.slide { width: 1280px; height: 720px; margin: 24px auto; background: #fff; position: relative; padding: 34px 48px 40px;
+  overflow: hidden; box-shadow: 0 4px 24px #0002; page-break-after: always; break-after: page; }
+@media print { body { background: #fff; } .slide { margin: 0; box-shadow: none; } }
+h1 { font-size: 46px; margin: 0 0 18px; line-height: 1.15; }
+h2 { font-size: 27px; margin: 0 0 14px; color: #1a3d8f; }
+h3 { font-size: 16px; margin: 10px 0 6px; color: #1a3d8f; }
+p, li { font-size: 15px; line-height: 1.45; }
+ul { margin: 4px 0; padding-left: 20px; }
+code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: .92em; background: #f1f3f7; padding: 1px 4px; border-radius: 4px; }
+pre { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 11.6px; line-height: 1.42; background: #f7f8fb;
+  border: 1px solid #e3e6ee; border-radius: 8px; padding: 10px 12px; margin: 0; white-space: pre; overflow: hidden; }
+pre .kw { color: #7a3fc4; font-style: normal; } pre .cm { color: #8a8f99; } pre .tool { color: #0b7a3e; background: #e3f6ea; border-radius: 3px; }
+pre .loop { color: #c62828; background: #fde3e3; border-radius: 3px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.code2 { gap: 16px; }
+.lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.lbl.before { color: #c62828; } .lbl.after { color: #0b7a3e; }
+.task { margin: 0 0 10px; } .why { margin: 10px 0 0; font-size: 14px; }
+.note { font-size: 13.5px; color: #4b5568; background: #f4f6fb; border-left: 3px solid #3b6fd8; padding: 6px 10px; }
+.graph svg { width: 100%; height: auto; max-height: 540px; }
+.cap { font-size: 13.5px; margin: 4px 0 0; }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: middle; margin: 0 4px 0 8px; }
+.sw.red { border: 1.6px dashed #d83232; background: #ffecec; } .sw.yel { background: #fff4d6; border: 1.6px solid #d89a00; }
+.sw.pur { background: #f1e8fd; border: 1.6px solid #8a4fd8; } .sw.pink { background: #fde8f1; border: 1.6px solid #d8327a; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { border: 1px solid #dde1ea; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #eef2fb; color: #1a3d8f; }
+.metrics td:nth-child(2), .metrics td:nth-child(3) { white-space: nowrap; }
+.metrics { margin-bottom: 8px; } .metrics td, .metrics th { padding: 4px 8px; }
+.summary { margin-bottom: 12px; } .summary tr.extra td { color: #5b6475; font-size: 12.5px; }
+.check td:last-child { color: #0b7a3e; }
+.cmp td { font-size: 13px; }
+.muted { color: #8a8f99; font-size: 12px; }
+.verdict { font-weight: 700; color: #0b7a3e; font-size: 15px; }
+.git { font-size: 12.5px; }
+footer { position: absolute; right: 22px; bottom: 12px; font-size: 12px; color: #9aa1ad; }
+.title { display: flex; flex-direction: column; justify-content: center; padding-left: 80px;
+  background: linear-gradient(135deg, #f3f6fd 0%, #fff 60%); }
+.kicker { color: #3b6fd8; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 15px; margin-bottom: 14px; }
+.sub { font-size: 20px; color: #4b5568; margin: 0 0 30px; } .who { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+.repo { font-size: 15px; color: #4b5568; } .repo a { color: #1a3d8f; }
+.final .big li { font-size: 19px; margin-bottom: 12px; } .thanks { font-size: 30px; font-weight: 700; color: #1a3d8f; margin-top: 40px; }
+</style></head><body>
+<section class="slide title">
+<div class="kicker">Семинар 16 · Применение функциональных инструментов</div>
+<h1>Функциональные инструменты<br>в коде платформы «Соточка»</h1>
+<p class="sub">NestJS + TypeScript · API онлайн-школы</p>
+<p class="who">Михаил Усов</p>
+<p class="repo">Репозиторий: <a href="https://github.com/Michunchik/fp-seminar16-sotochka">https://github.com/Michunchik/fp-seminar16-sotochka</a><br>ветка <code>main</code>: исходное состояние + 6 коммитов рефакторинга</p>
+<footer>1 / 12</footer></section><section class="slide "><h2>Что за код и почему именно он</h2>
+<div class="cols"><div>
+<h3>Проект</h3>
+<p>«Соточка» — платформа онлайн-школы: курсы, тесты, расписание и зарплата преподавателей. Бэкенд — NestJS (TypeScript), Mongo.</p>
+<h3>Два участка</h3>
+<ul>
+<li><b>Публичный слепок свободных окон</b> <code>GET /v1/public/schedule/free-slots</code> — калькулятор на сайте показывает, к кому и когда можно записаться. Метод <code>getFreeSlotsSnapshot</code>: 153 строки, <b>while + 6 циклов for</b>, три ручных накопителя.</li>
+<li><b>Итоги зарплатной ведомости</b> <code>summarize</code> — вызывается из трёх обработчиков <code>/payroll/*</code>. Один for и <b>шесть изменяемых счётчиков</b>.</li>
+</ul></div><div>
+<h3>Что это за код по классификации курса</h3>
+<ul>
+<li>Внутри сервиса смешаны <b>действия</b> (база, кеш) и <b>вычисления</b> (фильтры, группировки, суммы).</li>
+<li>Вычисления написаны «на уровне языка»: индексы-ключи, push, +=. Что делается — понятно только после чтения всего цикла.</li>
+<li>Цель: вынести вычисления в отдельные функции, собранные из инструментов, и оставить в сервисе только действия.</li>
+</ul>
+<p class="note">Поведение не меняется: для каждого фрагмента старый код сохранён в тестах как эталон и сравнивается с новым.</p>
+</div></div><footer>2 / 12</footer></section><section class="slide "><h2>Граф вызовов до изменений</h2><div class="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 546" font-family="Inter, Segoe UI, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d83232"/></marker></defs>
+<text x="12" y="26" font-size="17" font-weight="700" fill="#222">Граф вызовов ДО: обработчики → сервисы → встроенные циклы</text>
+<line x1="140" y1="38" x2="1390" y2="38" stroke="#eee"/>
+<text x="12" y="78" font-size="12" fill="#888">обработчики</text>
+<line x1="140" y1="142" x2="1390" y2="142" stroke="#eee"/>
+<text x="12" y="182" font-size="12" fill="#888">сервисы</text>
+<line x1="140" y1="246" x2="1390" y2="246" stroke="#eee"/>
+<text x="12" y="286" font-size="12" fill="#888">фрагменты кода</text>
+<line x1="140" y1="350" x2="1390" y2="350" stroke="#eee"/>
+<text x="12" y="390" font-size="12" fill="#888">функции проекта</text>
+<line x1="140" y1="454" x2="1390" y2="454" stroke="#eee"/>
+<text x="12" y="494" font-size="12" fill="#888">язык / stdlib</text>
+<path d="M458,90 C458,125 594,125 594,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M674,90 C674,125 742,125 742,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M866,90 C866,125 862,125 862,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1112,90 C1112,125 990,125 990,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 700,229 700,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,229 318,229 318,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,229 854,229 854,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,229 520,229 520,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,281 452,281 452,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 577,281 577,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 986,281 986,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 759,333 759,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 843,333 843,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 927,333 927,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 1012,333 1012,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 1098,333 1098,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M742,194 C742,229 1023,229 1023,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M990,194 C990,229 1023,229 1023,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,229 1023,229 1023,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,229 1240,229 1240,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,333 927,333 927,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M862,194 C862,333 759,333 759,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M700,298 C700,333 698,333 698,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M700,298 C700,333 789,333 789,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M700,298 C700,385 325,385 325,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M700,298 C700,385 493,385 493,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M318,298 C318,385 409,385 409,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M318,298 C318,385 493,385 493,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M318,298 C318,385 578,385 578,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M318,298 C318,333 884,333 884,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M854,298 C854,385 409,385 409,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M854,298 C854,385 493,385 493,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 409,385 409,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 493,385 493,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 670,385 670,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 578,385 578,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 843,385 843,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 927,385 927,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 1098,385 1098,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M520,298 C520,385 759,385 759,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1023,298 C1023,385 409,385 409,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1023,298 C1023,385 578,385 578,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1023,298 C1023,333 1095,333 1095,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1240,298 C1240,385 1206,385 1206,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<rect x="321" y="56" width="273" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="458" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /v1/public/schedule/free-slots</text>
+<rect x="608" y="56" width="133" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="674" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/me</text>
+<rect x="755" y="56" width="221" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="866" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/overview</text>
+<rect x="990" y="56" width="244" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1112" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/teacher/:id</text>
+<rect x="510" y="160" width="170" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="594" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">getFreeSlotsSnapshot</text>
+<rect x="694" y="160" width="96" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="742" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">forTeacher</text>
+<rect x="804" y="160" width="118" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="862" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminOverview</text>
+<rect x="936" y="160" width="110" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="990" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminTeacher</text>
+<rect x="212" y="264" width="214" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="318" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">① сбор окон (for×2 + push)</text>
+<rect x="440" y="264" width="162" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="520" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">② bySubject (for×3)</text>
+<rect x="616" y="264" width="170" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="700" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">понедельники (while)</text>
+<rect x="800" y="264" width="110" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="854" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">byDate (for)</text>
+<rect x="924" y="264" width="199" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="1023" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">③ summarize (for + if×6)</text>
+<rect x="1136" y="264" width="207" height="34" rx="7" fill="#ffecec" stroke="#d83232" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="1240" y="286" font-size="13" text-anchor="middle" fill="#8f1a1a" font-weight="700">группировка (Map+forEach)</text>
+<rect x="408" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="452" y="390" font-size="13" text-anchor="middle" fill="#333333">buildWeek</text>
+<rect x="510" y="368" width="133" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="577" y="390" font-size="13" text-anchor="middle" fill="#333333">listAllTeachers</text>
+<rect x="658" y="368" width="81" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="698" y="390" font-size="13" text-anchor="middle" fill="#333333">mondayOf</text>
+<rect x="752" y="368" width="73" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="789" y="390" font-size="13" text-anchor="middle" fill="#333333">addDays</text>
+<rect x="840" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="884" y="390" font-size="13" text-anchor="middle" fill="#333333">weekdayOf</text>
+<rect x="942" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="986" y="390" font-size="13" text-anchor="middle" fill="#333333">toMinutes</text>
+<rect x="1044" y="368" width="103" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1095" y="390" font-size="13" text-anchor="middle" fill="#333333">isCountable</text>
+<rect x="290" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="325" y="494" font-size="13" text-anchor="middle" fill="#555555">while</text>
+<rect x="374" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="409" y="494" font-size="13" text-anchor="middle" fill="#555555">for…of</text>
+<rect x="458" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="493" y="494" font-size="13" text-anchor="middle" fill="#555555">push</text>
+<rect x="542" y="472" width="73" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="578" y="494" font-size="13" text-anchor="middle" fill="#555555">if / +=</text>
+<rect x="629" y="472" width="81" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="670" y="494" font-size="13" text-anchor="middle" fill="#555555">includes</text>
+<rect x="724" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="759" y="494" font-size="13" text-anchor="middle" fill="#555555">sort</text>
+<rect x="808" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="843" y="494" font-size="13" text-anchor="middle" fill="#555555">filter</text>
+<rect x="892" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="927" y="494" font-size="13" text-anchor="middle" fill="#555555">map</text>
+<rect x="976" y="472" width="73" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1012" y="494" font-size="13" text-anchor="middle" fill="#555555">flatMap</text>
+<rect x="1063" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1098" y="494" font-size="13" text-anchor="middle" fill="#555555">Set</text>
+<rect x="1147" y="472" width="118" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1206" y="494" font-size="13" text-anchor="middle" fill="#555555">Map / forEach</text>
+</svg></div>
+<p class="cap"><span class="sw red"></span> пунктир — фрагменты, которые заменяются; красные стрелки — их вызовы.
+Сервис <code>getFreeSlotsSnapshot</code> напрямую опирается на 10 разных конструкций языка (while, for, push, if, includes, sort, filter, map, flatMap, Set) — длинные стрелки мимо слоя функций.</p><footer>3 / 12</footer></section><section class="slide "><h2>① freeSlotsOfTeacher: свободные окна преподавателя</h2>
+<p class="task"><b>Задача:</b> из недель расписания преподавателя (уже построенных <code>buildWeek</code>) выбрать свободные окна в диапазоне дат и превратить их в публичные карточки без данных учеников.</p>
+<div class="cols code2"><div><div class="lbl before">до — внутри getFreeSlotsSnapshot</div><pre><i class="kw">const</i> allSlots: PublicFreeSlot[] = [];
+<i class="kw">await</i> Promise.all(teachers.<b class="tool">map</b>(<i class="kw">async</i> (teacher) =&gt; {
+  <i class="kw">const</i> weeks = <i class="kw">await</i> Promise.all(mondays.<b class="tool">map</b>((m) =&gt; this.buildWeek(id, m)));
+  <b class="loop">for</b> (<i class="kw">const</i> weekSlots <i class="kw">of</i> weeks) {
+    <b class="loop">for</b> (<i class="kw">const</i> s <i class="kw">of</i> weekSlots) {
+      <i class="kw">if</i> (s.status === &#x27;free&#x27; &amp;&amp; s.date &gt;= from &amp;&amp; s.date &lt;= to) {
+        <i class="kw">const</i> wd = weekdayOf(s.date);
+        allSlots.<b class="loop">push</b>({ date: s.date, weekday: wd,
+          weekdayName: WEEKDAY_NAMES[wd] ?? &#x27;&#x27;,
+          startTime: s.startTime, endTime: s.endTime,
+          teacherId: teacher.id, teacherName: teacher.name,
+          teacherUsername: teacher.username, subjects: teacher.subjects });
+      }
+    }
+  }
+}));</pre></div>
+<div><div class="lbl after">после</div><pre><i class="cm">// free-slots.ts — чистые вычисления</i>
+<i class="kw">const</i> isFreeWithin = (from, to) =&gt; (s: WeekSlot) =&gt;
+  s.status === &#x27;free&#x27; &amp;&amp; s.date &gt;= from &amp;&amp; s.date &lt;= to;
+<i class="kw">const</i> toPublicSlot = (teacher) =&gt; (s: WeekSlot): PublicFreeSlot =&gt; ({
+  date: s.date, weekday: weekdayOf(s.date), /* … */ });
+
+<i class="kw">export</i> <i class="kw">const</i> freeSlotsOfTeacher = (teacher, weeks, from, to) =&gt;
+  weeks
+    .<b class="tool">flat</b>()                         <i class="cm">// недели → один список окон</i>
+    .<b class="tool">filter</b>(isFreeWithin(from, to)) <i class="cm">// свободные и в диапазоне</i>
+    .<b class="tool">map</b>(toPublicSlot(teacher));    <i class="cm">// публичная карточка</i>
+
+<i class="cm">// teaching.service.ts — действие (база) отдельно от вычисления</i>
+<i class="kw">const</i> perTeacher = <i class="kw">await</i> Promise.all(teachers.<b class="tool">map</b>(<i class="kw">async</i> (t) =&gt; {
+  <i class="kw">const</i> weeks = <i class="kw">await</i> Promise.all(mondays.<b class="tool">map</b>((m) =&gt; this.buildWeek(id, m)));
+  <i class="kw">return</i> freeSlotsOfTeacher(t, weeks, from, to);
+}));
+<i class="kw">const</i> allSlots = perTeacher.<b class="tool">flat</b>();</pre></div></div>
+<p class="why"><b>Инструменты:</b> <code>flat</code> (concat) — у нас список списков, нужен плоский; <code>filter</code> — отбор по условию; <code>map</code> — каждое окно → карточка. Шаги названы: <code>isFreeWithin</code>, <code>toPublicSlot</code>. <b>Цепочка из 3 шагов.</b> Функция чистая: база осталась в сервисе.</p><footer>4 / 12</footer></section><section class="slide "><h2>② summarizeBySubject: сводка окон по предметам</h2>
+<p class="task"><b>Задача:</b> для каждого предмета посчитать число свободных окон, список дат без повторов (по порядку) и сколько разных преподавателей его ведут.</p>
+<div class="cols code2"><div><div class="lbl before">до — 3 цикла, мутация накопителя</div><pre><i class="kw">const</i> bySubject: Record&lt;string, {…}&gt; = {};
+<b class="loop">for</b> (<i class="kw">const</i> slot <i class="kw">of</i> allSlots) {
+  <b class="loop">for</b> (<i class="kw">const</i> sub <i class="kw">of</i> slot.subjects) {
+    <i class="kw">if</i> (!bySubject[sub]) {
+      bySubject[sub] = { subject: sub, freeSlotsCount: 0,
+                         dates: [], teachersCount: 0 };
+    }
+    bySubject[sub].freeSlotsCount += 1;
+    <i class="kw">if</i> (!bySubject[sub].dates.includes(slot.date)) {
+      bySubject[sub].dates.<b class="loop">push</b>(slot.date);
+    }
+  }
+}
+<b class="loop">for</b> (<i class="kw">const</i> sub <i class="kw">of</i> Object.keys(bySubject)) {
+  <i class="kw">const</i> teachersForSub = <i class="kw">new</i> Set(allSlots
+    .<b class="tool">filter</b>((s) =&gt; s.subjects.includes(sub)).<b class="tool">map</b>((s) =&gt; s.teacherId));
+  bySubject[sub].teachersCount = teachersForSub.size;
+  bySubject[sub].dates.sort();
+}</pre></div>
+<div><div class="lbl after">после</div><pre><i class="kw">export</i> <i class="kw">function</i> summarizeBySubject(slots) {
+  <i class="cm">// 1. окно → пара (предмет, окно) для каждого его предмета</i>
+  <i class="kw">const</i> slotPerSubject = slots.<b class="tool">flatMap</b>((slot) =&gt;
+    slot.subjects.<b class="tool">map</b>((subject) =&gt; ({ subject, slot })));
+  <i class="cm">// 2. группы по предмету</i>
+  <i class="kw">const</i> groups = <b class="tool">groupBy</b>(slotPerSubject, (pair) =&gt; pair.subject);
+  <i class="cm">// 3. сводка по каждой группе</i>
+  <i class="kw">return</i> <b class="tool">mapValues</b>(groups, (pairs, subject) =&gt; {
+    <i class="kw">const</i> subjectSlots = <b class="tool">pluck</b>(pairs, &#x27;slot&#x27;);
+    <i class="kw">return</i> {
+      subject,
+      freeSlotsCount: subjectSlots.length,
+      dates: <b class="tool">uniq</b>(<b class="tool">pluck</b>(subjectSlots, &#x27;date&#x27;)).sort(),
+      teachersCount: <b class="tool">uniq</b>(<b class="tool">pluck</b>(subjectSlots, &#x27;teacherId&#x27;)).length,
+    };
+  });
+}
+
+<i class="cm">// в сервисе заодно: byDate тем же инструментом</i>
+<i class="kw">const</i> byDate = <b class="tool">groupBy</b>(allSlots, (slot) =&gt; slot.date);</pre></div></div>
+<p class="why"><b>Инструменты:</b> <code>flatMap</code> (concatMap) — у окна несколько предметов, оно должно попасть в каждую группу; <code>groupBy</code> — это и есть «разложить по предметам»; <code>mapValues</code> — посчитать сводку для каждой группы, не трогая ключи; <code>pluck</code> + <code>uniq</code> — «уникальные даты» и «уникальные преподаватели» вместо includes/Set. Второй проход по <code>allSlots</code> ради teachersCount исчез.</p><footer>5 / 12</footer></section><section class="slide "><h2>③ summarize: итоги зарплатной ведомости</h2>
+<p class="task"><b>Задача:</b> по строкам ведомости посчитать сумму к выплате (только проведённые занятия), оплачено / не оплачено, часы и число занятий по каждому статусу.</p>
+<div class="cols code2"><div><div class="lbl before">до — 1 цикл, 6 изменяемых счётчиков</div><pre><i class="kw">const</i> s: PayrollSummary = { totalPayout: 0, paidAmount: 0,
+  unpaidAmount: 0, totalMinutes: 0, totalHours: 0,
+  totalLessons: items.length, conducted: 0, trial: 0,
+  cancelled: 0, rescheduled: 0, planned: 0 };
+<b class="loop">for</b> (<i class="kw">const</i> it <i class="kw">of</i> items) {
+  <i class="kw">if</i> (isCountable(it.lessonStatus)) {
+    s.totalPayout += it.payoutAmount;
+    s.totalMinutes += it.durationMinutes;
+    <i class="kw">if</i> (it.isPaid) s.paidAmount += it.payoutAmount;
+    <i class="kw">else</i> s.unpaidAmount += it.payoutAmount;
+  }
+  <i class="kw">if</i> (it.lessonStatus === &#x27;conducted&#x27;) s.conducted += 1;
+  <i class="kw">else</i> <i class="kw">if</i> (it.lessonStatus === &#x27;trial_conducted&#x27;) s.trial += 1;
+  <i class="kw">else</i> <i class="kw">if</i> (it.lessonStatus === &#x27;cancelled&#x27;) s.cancelled += 1;
+  <i class="kw">else</i> <i class="kw">if</i> (it.lessonStatus === &#x27;rescheduled&#x27;) s.rescheduled += 1;
+  <i class="kw">else</i> s.planned += 1;
+}
+s.totalHours = Math.round((s.totalMinutes / 60) * 10) / 10;
+<i class="kw">return</i> s;</pre></div>
+<div><div class="lbl after">после</div><pre><i class="kw">const</i> payout = (it: PayrollLine) =&gt; it.payoutAmount;
+
+<i class="kw">export</i> <i class="kw">function</i> summarize(items: PayrollLine[]): PayrollSummary {
+  <i class="kw">const</i> countable = items.<b class="tool">filter</b>((it) =&gt; isCountable(it.lessonStatus));
+  <i class="kw">const</i> totalMinutes = <b class="tool">sumBy</b>(countable, (it) =&gt; it.durationMinutes);
+  <i class="kw">const</i> byStatus = <b class="tool">frequenciesBy</b>(items, (it) =&gt; statusBucket(it.lessonStatus));
+  <i class="kw">return</i> {
+    totalPayout:  <b class="tool">sumBy</b>(countable, payout),
+    paidAmount:   <b class="tool">sumBy</b>(countable.<b class="tool">filter</b>((it) =&gt; it.isPaid), payout),
+    unpaidAmount: <b class="tool">sumBy</b>(countable.<b class="tool">filter</b>((it) =&gt; !it.isPaid), payout),
+    totalMinutes,
+    totalHours: Math.round((totalMinutes / 60) * 10) / 10,
+    totalLessons: items.length,
+    conducted: byStatus.conducted ?? 0,
+    trial:     byStatus.trial ?? 0,
+    cancelled: byStatus.cancelled ?? 0,
+    rescheduled: byStatus.rescheduled ?? 0,
+    planned:   byStatus.planned ?? 0,
+  };
+}</pre></div></div>
+<p class="why"><b>Инструменты:</b> <code>filter</code> — «в выплату» и «оплачено / нет» стали отдельными именованными подмножествами; <code>sumBy</code> ★ — одна операция «сложить поле» вместо четырёх <code>+=</code>; <code>frequenciesBy</code> — счётчики по статусам за один вызов, бакет считает <code>statusBucket</code>. Цепочка <code>filter → filter → sumBy</code>. Вызывается из <code>forTeacher</code>, <code>adminOverview</code>, <code>adminTeacher</code>.</p><footer>6 / 12</footer></section><section class="slide "><h2>Свои обобщённые инструменты</h2>
+<div class="cols"><div><pre><i class="cm">// ★ Сумма по ключевой функции. Родня maxKey из занятия 15:</i>
+<i class="cm">//   тот же проход с ключом, только свёртка — сложение.</i>
+<i class="kw">export</i> <i class="kw">const</i> sumBy = &lt;T&gt;(xs: readonly T[], amountOf: (x: T) =&gt; number) =&gt;
+  xs.<b class="tool">reduce</b>((total, x) =&gt; total + amountOf(x), 0);
+
+<i class="cm">// ★ seed, next(seed), next(next(seed)), … пока keepGoing.</i>
+<i class="cm">//   range(a, b) = iterateWhile(a, n =&gt; n + 1, n =&gt; n &lt; b)</i>
+<i class="kw">export</i> <i class="kw">function</i> iterateWhile&lt;T&gt;(seed: T, next: (x: T) =&gt; T,
+                                keepGoing: (x: T) =&gt; boolean): T[] {
+  <i class="kw">const</i> out: T[] = [];
+  <i class="kw">for</i> (<i class="kw">let</i> x = seed; keepGoing(x); x = next(x)) out.push(x);
+  <i class="kw">return</i> out;   <i class="cm">// цикл живёт в инструменте, а не в бизнес-коде</i>
+}
+
+<i class="cm">// Применение: понедельники всех недель диапазона (был while)</i>
+<i class="kw">export</i> <i class="kw">const</i> weekStartsBetween = (from: string, to: string) =&gt;
+  <b class="tool">iterateWhile</b>(mondayOf(from), (m) =&gt; addDays(m, 7),
+               (m) =&gt; m &lt;= mondayOf(to));</pre></div><div>
+<table class="cmp"><tr><th>Свой</th><th>Аналог из занятия 15</th><th>Чем отличается</th></tr>
+<tr><td><code>sumBy(xs, f)</code></td><td><code>maxKey(xs, init, f)</code>, <code>reduce</code></td>
+<td>Как maxKey — проход с ключевой функцией, но свёртка «сложение», начальное значение не нужно (0). По сравнению с голым reduce прячет аккумулятор: в коде видно <i>что</i> суммируем, а не <i>как</i>.</td></tr>
+<tr><td><code>iterateWhile(seed, next, keepGoing)</code></td><td><code>range(start, end)</code></td>
+<td>range умеет только числа с шагом 1. Здесь шаг — любая функция, условие — любой предикат. range — частный случай. Нужен был для дат: шаг 7 дней по строкам <code>YYYY-MM-DD</code>.</td></tr></table>
+<h3>Почему они обобщённые</h3>
+<ul><li>принимают функцию-аргумент и не знают о предметной области;</li>
+<li>sumBy уже применён в 5 местах summarize, годится для любых денег и минут;</li>
+<li>iterateWhile — для любых последовательностей «пока не дошли до границы» (недели, месяцы, страницы API).</li></ul>
+<p class="note">Цикл внутри iterateWhile — сознательно: он один, покрыт тестом и не повторяется в бизнес-коде.</p>
+</div></div><footer>7 / 12</footer></section><section class="slide "><h2>Граф вызовов после изменений</h2><div class="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 546" font-family="Inter, Segoe UI, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d83232"/></marker></defs>
+<text x="12" y="26" font-size="17" font-weight="700" fill="#222">Граф вызовов ПОСЛЕ: сервисы → собранные функции → инструменты → язык</text>
+<line x1="140" y1="38" x2="1390" y2="38" stroke="#eee"/>
+<text x="12" y="78" font-size="12" fill="#888">обработчики</text>
+<line x1="140" y1="142" x2="1390" y2="142" stroke="#eee"/>
+<text x="12" y="182" font-size="12" fill="#888">сервисы</text>
+<line x1="140" y1="246" x2="1390" y2="246" stroke="#eee"/>
+<text x="12" y="286" font-size="12" fill="#888">собранные функции</text>
+<line x1="140" y1="350" x2="1390" y2="350" stroke="#eee"/>
+<text x="12" y="390" font-size="12" fill="#888">инструменты</text>
+<line x1="140" y1="454" x2="1390" y2="454" stroke="#eee"/>
+<text x="12" y="494" font-size="12" fill="#888">язык / stdlib</text>
+<path d="M458,90 C458,125 594,125 594,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M674,90 C674,125 742,125 742,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M866,90 C866,125 862,125 862,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1112,90 C1112,125 990,125 990,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 896,229 896,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 1027,229 1027,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 1152,229 1152,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 422,229 422,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,229 606,229 606,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,281 314,281 314,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 586,281 586,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 1336,281 1336,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 369,333 369,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 1210,333 1210,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 477,333 477,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M742,194 C742,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M990,194 C990,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,281 314,281 314,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M862,194 C862,333 561,333 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M862,194 C862,333 1210,333 1210,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M422,298 C422,385 369,385 369,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,385 477,385 477,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,385 561,385 561,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,333 220,333 220,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M606,298 C606,385 691,385 691,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 314,333 314,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 408,333 408,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 502,333 502,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 586,333 586,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,385 477,385 477,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 803,333 803,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 694,333 694,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 905,333 905,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1033,333 1033,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1150,333 1150,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1241,333 1241,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M314,402 C314,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M694,402 C694,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M803,402 C803,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M502,402 C502,437 561,437 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M586,402 C586,437 905,437 905,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M408,402 C408,437 561,437 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1033,402 C1033,437 1058,437 1058,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<rect x="321" y="56" width="273" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="458" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /v1/public/schedule/free-slots</text>
+<rect x="608" y="56" width="133" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="674" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/me</text>
+<rect x="755" y="56" width="221" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="866" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/overview</text>
+<rect x="990" y="56" width="244" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1112" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/teacher/:id</text>
+<rect x="510" y="160" width="170" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="594" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">getFreeSlotsSnapshot</text>
+<rect x="694" y="160" width="96" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="742" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">forTeacher</text>
+<rect x="804" y="160" width="118" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="862" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminOverview</text>
+<rect x="936" y="160" width="110" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="990" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminTeacher</text>
+<rect x="337" y="264" width="170" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="422" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">① freeSlotsOfTeacher</text>
+<rect x="521" y="264" width="170" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="606" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">② summarizeBySubject</text>
+<rect x="705" y="264" width="103" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="756" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">③ summarize</text>
+<rect x="822" y="264" width="147" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="896" y="286" font-size="13" text-anchor="middle" fill="#333333">weekStartsBetween</text>
+<rect x="983" y="264" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1027" y="286" font-size="13" text-anchor="middle" fill="#333333">buildWeek</text>
+<rect x="1085" y="264" width="133" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1152" y="286" font-size="13" text-anchor="middle" fill="#333333">listAllTeachers</text>
+<rect x="176" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="220" y="390" font-size="13" text-anchor="middle" fill="#333333">weekdayOf</text>
+<rect x="278" y="368" width="73" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="314" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">groupBy</text>
+<rect x="364" y="368" width="88" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="408" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">mapValues</text>
+<rect x="466" y="368" width="70" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="502" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">pluck</text>
+<rect x="550" y="368" width="70" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="586" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">uniq</text>
+<rect x="634" y="368" width="118" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="694" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">frequenciesBy</text>
+<rect x="766" y="368" width="73" height="34" rx="7" fill="#fde8f1" stroke="#d8327a" stroke-width="1.6"/>
+<text x="803" y="390" font-size="13" text-anchor="middle" fill="#8f1a4a" font-weight="700">★ sumBy</text>
+<rect x="854" y="368" width="103" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="905" y="390" font-size="13" text-anchor="middle" fill="#333333">isCountable</text>
+<rect x="970" y="368" width="125" height="34" rx="7" fill="#fde8f1" stroke="#d8327a" stroke-width="1.6"/>
+<text x="1033" y="390" font-size="13" text-anchor="middle" fill="#8f1a4a" font-weight="700">★ iterateWhile</text>
+<rect x="1110" y="368" width="81" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1150" y="390" font-size="13" text-anchor="middle" fill="#333333">mondayOf</text>
+<rect x="1204" y="368" width="73" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1241" y="390" font-size="13" text-anchor="middle" fill="#333333">addDays</text>
+<rect x="1292" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1336" y="390" font-size="13" text-anchor="middle" fill="#333333">toMinutes</text>
+<rect x="310" y="472" width="118" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="369" y="494" font-size="13" text-anchor="middle" fill="#555555">flat (concat)</text>
+<rect x="442" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="477" y="494" font-size="13" text-anchor="middle" fill="#555555">filter</text>
+<rect x="526" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="561" y="494" font-size="13" text-anchor="middle" fill="#555555">map</text>
+<rect x="610" y="472" width="162" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="691" y="494" font-size="13" text-anchor="middle" fill="#555555">flatMap (concatMap)</text>
+<rect x="786" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="821" y="494" font-size="13" text-anchor="middle" fill="#555555">reduce</text>
+<rect x="870" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="905" y="494" font-size="13" text-anchor="middle" fill="#555555">Set</text>
+<rect x="954" y="472" width="207" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1058" y="494" font-size="13" text-anchor="middle" fill="#555555">for (внутри iterateWhile)</text>
+<rect x="1175" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1210" y="494" font-size="13" text-anchor="middle" fill="#555555">sort</text>
+</svg></div>
+<p class="cap"><span class="sw yel"></span> собранные функции <span class="sw pur"></span> инструменты <span class="sw pink"></span> свои инструменты (★).
+Появились два слоя: <b>собранные функции</b> и <b>инструменты</b>. Стрелки идут сверху вниз через соседний слой; к конструкциям языка обращаются в основном инструменты.</p><footer>8 / 12</footer></section><section class="slide "><h2>Вывод по графу: архитектура стала лучше</h2>
+<table class="metrics"><tr><th>Показатель</th><th>До</th><th>После</th></tr>
+<tr><td>Циклов for/while в бизнес-коде трёх функций и сервиса</td><td>8</td><td>0 <span class="muted">(1 спрятан в iterateWhile)</span></td></tr>
+<tr><td>Конструкций языка, которые getFreeSlotsSnapshot вызывает напрямую</td><td>10</td><td>4</td></tr>
+<tr><td>То же для summarize</td><td>3 (for, if, +=)</td><td>1 (filter) + 2 инструмента</td></tr>
+<tr><td>Строк в getFreeSlotsSnapshot</td><td>153</td><td>85</td></tr>
+<tr><td>Слоёв в графе</td><td>4 + фрагменты внутри сервиса</td><td>5 явных</td></tr>
+<tr><td>Чистые функции, проверяемые без базы</td><td>1 (summarize)</td><td>4 + 7 инструментов</td></tr></table>
+<div class="cols"><div><h3>Лучше</h3><ul>
+<li>Стрелки из сервиса больше не уходят на самый нижний уровень: <b>сервис говорит на языке задачи</b> (окна преподавателя, сводка по предметам), а не на языке циклов.</li>
+<li><b>groupBy переиспользован трижды</b> (bySubject, byDate, adminOverview) — нижний слой стал общим, у узла много входящих стрелок, значит он стабилен и полезен.</li>
+<li>Действия (база, кеш) остались в сервисе, вычисления ушли в <code>free-slots.ts</code> — граница видна на графе.</li></ul></div>
+<div><h3>Цена</h3><ul>
+<li>Узлов больше (+9): для чтения нужно знать инструменты.</li>
+<li>summarize проходит массив 4 раза вместо одного: O(n) осталось, строк ведомости — десятки, на практике незаметно.</li>
+<li>Граф на один слой глубже.</li></ul>
+<p class="verdict">Итог: связей «через слой» стало вдвое меньше (28 → 14), нижние узлы переиспользуются — архитектура улучшилась.</p></div></div><footer>9 / 12</footer></section><section class="slide "><h2>Сводная таблица</h2>
+<table class="summary"><tr><th>Функция</th><th>Инструменты</th><th>Что заменено (до → после)</th><th>Где вызывается</th></tr>
+<tr><td><b>① freeSlotsOfTeacher</b></td><td>flat (concat), filter, map</td><td>2 вложенных for + if + push в общий массив → цепочка из 3 шагов</td><td>getFreeSlotsSnapshot ← GET /v1/public/schedule/free-slots</td></tr>
+<tr><td><b>② summarizeBySubject</b></td><td>flatMap (concatMap), groupBy, mapValues, pluck, uniq</td><td>3 цикла с ручным накопителем, includes, Set → flatMap → groupBy → mapValues</td><td>getFreeSlotsSnapshot ← GET /v1/public/schedule/free-slots</td></tr>
+<tr><td><b>③ summarize</b></td><td>filter, sumBy ★, frequenciesBy</td><td>for + 6 счётчиков += и цепочка if/else → filter → sumBy, frequenciesBy</td><td>forTeacher, adminOverview, adminTeacher ← GET /payroll/*</td></tr>
+<tr class="extra"><td>weekStartsBetween</td><td>iterateWhile ★</td><td>while + push по понедельникам</td><td>getFreeSlotsSnapshot</td></tr>
+<tr class="extra"><td>byDate, adminOverview</td><td>groupBy</td><td>for + push; Map + forEach со spread</td><td>те же сервисы</td></tr></table>
+<table class="check"><tr><th>Требование</th><th>Выполнено</th></tr>
+<tr><td>1. ≥ 3 собранных функций (≥ 2 инструмента, без циклов, индексов и мутации аргументов)</td><td>✔ 3 (в каждой 3–5 инструментов)</td></tr>
+<tr><td>2. ≥ 5 разных инструментов</td><td>✔ 10: flat, filter, map, flatMap, groupBy, mapValues, pluck, uniq, frequenciesBy, sumBy</td></tr>
+<tr><td>3. ≥ 1 свой обобщённый инструмент</td><td>✔ sumBy (в функции ③), плюс iterateWhile</td></tr>
+<tr><td>4. ≥ 2 функции заменяют существующий код</td><td>✔ все 3, вызываются из существующих обработчиков</td></tr>
+<tr><td>5. Цепочка ≥ 3 шагов</td><td>✔ ① flat→filter→map, ② flatMap→groupBy→mapValues</td></tr></table><footer>10 / 12</footer></section><section class="slide "><h2>История в git и проверка поведения</h2>
+<div class="cols"><div><h3>Коммиты (ветка main)</h3>
+<pre class="git">48de513 Исходное состояние: бэкенд до рефакторинга
+c5a8ca2 feat(fp): базовые инструменты из занятия 15 —
+        groupBy, frequenciesBy, pluck, uniq, mapValues
+e95a7c3 feat(fp): свои обобщённые инструменты sumBy и iterateWhile
+6865c0f refactor(teaching): freeSlotsOfTeacher —
+        flat → filter → map
+430f771 refactor(teaching): summarizeBySubject —
+        flatMap → groupBy → mapValues
+4a73eb8 refactor(payroll): summarize —
+        filter → sumBy и frequenciesBy
+32fdd95 refactor(payroll): adminOverview группирует
+        тем же groupBy</pre>
+<p>Инструменты — отдельно, каждая собранная функция — отдельным коммитом. 6 коммитов при минимуме 4.</p></div>
+<div><h3>Как проверено, что ничего не сломалось</h3><ul>
+<li>Старый код каждой функции <b>дословно сохранён в тестах как эталон</b> и сравнивается с новым: <code>free-slots.test.ts</code>, <code>payroll-summarize-legacy.test.ts</code>.</li>
+<li>summarize сравнивается на <b>500 случайных ведомостях</b>, вход заморожен <code>Object.freeze</code> — заодно доказано, что аргументы не мутируются.</li>
+<li>У summarizeBySubject совпадает даже <b>порядок ключей</b> в ответе API.</li>
+<li>Все тесты проекта: <b>117 из 117</b>; <code>tsc</code> и <code>nest build</code> без ошибок.</li></ul>
+<p class="note">Файлы: <code>src/common/fp.ts</code> — инструменты, <code>src/modules/teaching/free-slots.ts</code> — функции ① ②, <code>src/modules/payroll/payroll-calc.ts</code> — ③.</p></div></div><footer>11 / 12</footer></section><section class="slide final"><h2>Итоги</h2>
+<ul class="big">
+<li>Три собранные функции заменили 8 циклов и все ручные накопители (push, +=) в реальном коде, который работает в проде.</li>
+<li>10 инструментов, из них 2 своих: <b>sumBy</b> (родня maxKey) и <b>iterateWhile</b> (обобщение range).</li>
+<li>Граф стал слоистым: сервис → собранные функции → инструменты → язык; groupBy — общий узел для трёх мест.</li>
+<li>Главное, что дали инструменты: код читается как описание задачи. «Сгруппировать по предмету и для каждой группы посчитать…» вместо «если ключа нет — создать, потом +1, потом если даты нет — push».</li>
+</ul>
+<p class="thanks">Спасибо! Вопросы?</p><footer>12 / 12</footer></section>
+</body></html>

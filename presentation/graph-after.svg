@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 546" font-family="Inter, Segoe UI, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d83232"/></marker></defs>
+<text x="12" y="26" font-size="17" font-weight="700" fill="#222">Граф вызовов ПОСЛЕ: сервисы → собранные функции → инструменты → язык</text>
+<line x1="140" y1="38" x2="1390" y2="38" stroke="#eee"/>
+<text x="12" y="78" font-size="12" fill="#888">обработчики</text>
+<line x1="140" y1="142" x2="1390" y2="142" stroke="#eee"/>
+<text x="12" y="182" font-size="12" fill="#888">сервисы</text>
+<line x1="140" y1="246" x2="1390" y2="246" stroke="#eee"/>
+<text x="12" y="286" font-size="12" fill="#888">собранные функции</text>
+<line x1="140" y1="350" x2="1390" y2="350" stroke="#eee"/>
+<text x="12" y="390" font-size="12" fill="#888">инструменты</text>
+<line x1="140" y1="454" x2="1390" y2="454" stroke="#eee"/>
+<text x="12" y="494" font-size="12" fill="#888">язык / stdlib</text>
+<path d="M458,90 C458,125 594,125 594,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M674,90 C674,125 742,125 742,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M866,90 C866,125 862,125 862,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1112,90 C1112,125 990,125 990,160" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 896,229 896,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 1027,229 1027,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 1152,229 1152,264" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,229 422,229 422,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,229 606,229 606,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M594,194 C594,281 314,281 314,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 586,281 586,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,281 1336,281 1336,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 369,333 369,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 1210,333 1210,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M594,194 C594,333 477,333 477,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M742,194 C742,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M990,194 C990,229 756,229 756,264" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M862,194 C862,281 314,281 314,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M862,194 C862,333 561,333 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M862,194 C862,333 1210,333 1210,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M422,298 C422,385 369,385 369,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,385 477,385 477,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,385 561,385 561,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M422,298 C422,333 220,333 220,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M606,298 C606,385 691,385 691,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 314,333 314,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 408,333 408,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 502,333 502,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M606,298 C606,333 586,333 586,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,385 477,385 477,472" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 803,333 803,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 694,333 694,368" fill="none" stroke="#d83232" stroke-width="1.6" marker-end="url(#r)" opacity="0.85"/>
+<path d="M756,298 C756,333 905,333 905,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1033,333 1033,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1150,333 1150,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M896,298 C896,333 1241,333 1241,368" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M314,402 C314,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M694,402 C694,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M803,402 C803,437 821,437 821,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M502,402 C502,437 561,437 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M586,402 C586,437 905,437 905,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M408,402 C408,437 561,437 561,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<path d="M1033,402 C1033,437 1058,437 1058,472" fill="none" stroke="#9a9a9a" stroke-width="1.1" marker-end="url(#a)" opacity="0.85"/>
+<rect x="321" y="56" width="273" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="458" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /v1/public/schedule/free-slots</text>
+<rect x="608" y="56" width="133" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="674" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/me</text>
+<rect x="755" y="56" width="221" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="866" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/overview</text>
+<rect x="990" y="56" width="244" height="34" rx="7" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.6"/>
+<text x="1112" y="78" font-size="13" text-anchor="middle" fill="#1a3d8f">GET /payroll/admin/teacher/:id</text>
+<rect x="510" y="160" width="170" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="594" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">getFreeSlotsSnapshot</text>
+<rect x="694" y="160" width="96" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="742" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">forTeacher</text>
+<rect x="804" y="160" width="118" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="862" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminOverview</text>
+<rect x="936" y="160" width="110" height="34" rx="7" fill="#eef7ee" stroke="#3c9a4a" stroke-width="1.6"/>
+<text x="990" y="182" font-size="13" text-anchor="middle" fill="#1f5a28">adminTeacher</text>
+<rect x="337" y="264" width="170" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="422" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">① freeSlotsOfTeacher</text>
+<rect x="521" y="264" width="170" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="606" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">② summarizeBySubject</text>
+<rect x="705" y="264" width="103" height="34" rx="7" fill="#fff4d6" stroke="#d89a00" stroke-width="1.6"/>
+<text x="756" y="286" font-size="13" text-anchor="middle" fill="#6b4b00" font-weight="700">③ summarize</text>
+<rect x="822" y="264" width="147" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="896" y="286" font-size="13" text-anchor="middle" fill="#333333">weekStartsBetween</text>
+<rect x="983" y="264" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1027" y="286" font-size="13" text-anchor="middle" fill="#333333">buildWeek</text>
+<rect x="1085" y="264" width="133" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1152" y="286" font-size="13" text-anchor="middle" fill="#333333">listAllTeachers</text>
+<rect x="176" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="220" y="390" font-size="13" text-anchor="middle" fill="#333333">weekdayOf</text>
+<rect x="278" y="368" width="73" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="314" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">groupBy</text>
+<rect x="364" y="368" width="88" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="408" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">mapValues</text>
+<rect x="466" y="368" width="70" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="502" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">pluck</text>
+<rect x="550" y="368" width="70" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="586" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">uniq</text>
+<rect x="634" y="368" width="118" height="34" rx="7" fill="#f1e8fd" stroke="#8a4fd8" stroke-width="1.6"/>
+<text x="694" y="390" font-size="13" text-anchor="middle" fill="#4a1f8f">frequenciesBy</text>
+<rect x="766" y="368" width="73" height="34" rx="7" fill="#fde8f1" stroke="#d8327a" stroke-width="1.6"/>
+<text x="803" y="390" font-size="13" text-anchor="middle" fill="#8f1a4a" font-weight="700">★ sumBy</text>
+<rect x="854" y="368" width="103" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="905" y="390" font-size="13" text-anchor="middle" fill="#333333">isCountable</text>
+<rect x="970" y="368" width="125" height="34" rx="7" fill="#fde8f1" stroke="#d8327a" stroke-width="1.6"/>
+<text x="1033" y="390" font-size="13" text-anchor="middle" fill="#8f1a4a" font-weight="700">★ iterateWhile</text>
+<rect x="1110" y="368" width="81" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1150" y="390" font-size="13" text-anchor="middle" fill="#333333">mondayOf</text>
+<rect x="1204" y="368" width="73" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1241" y="390" font-size="13" text-anchor="middle" fill="#333333">addDays</text>
+<rect x="1292" y="368" width="88" height="34" rx="7" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.6"/>
+<text x="1336" y="390" font-size="13" text-anchor="middle" fill="#333333">toMinutes</text>
+<rect x="310" y="472" width="118" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="369" y="494" font-size="13" text-anchor="middle" fill="#555555">flat (concat)</text>
+<rect x="442" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="477" y="494" font-size="13" text-anchor="middle" fill="#555555">filter</text>
+<rect x="526" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="561" y="494" font-size="13" text-anchor="middle" fill="#555555">map</text>
+<rect x="610" y="472" width="162" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="691" y="494" font-size="13" text-anchor="middle" fill="#555555">flatMap (concatMap)</text>
+<rect x="786" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="821" y="494" font-size="13" text-anchor="middle" fill="#555555">reduce</text>
+<rect x="870" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="905" y="494" font-size="13" text-anchor="middle" fill="#555555">Set</text>
+<rect x="954" y="472" width="207" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1058" y="494" font-size="13" text-anchor="middle" fill="#555555">for (внутри iterateWhile)</text>
+<rect x="1175" y="472" width="70" height="34" rx="7" fill="#ffffff" stroke="#999999" stroke-width="1.6"/>
+<text x="1210" y="494" font-size="13" text-anchor="middle" fill="#555555">sort</text>
+</svg>
