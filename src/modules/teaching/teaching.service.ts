@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { addDays, isDate, isTime, mondayOf, overlaps, todayISO, toMinutes, weekDates, weekdayOf } from '../../common/week';
+import { freeSlotsOfTeacher, weekStartsBetween } from './free-slots';
 import { ALL_SUBJECTS } from '../../schemas/subject.enum';
 import { TelegramLink, TelegramLinkDocument } from '../../schemas/telegram-link.schema';
 import { TgUser, TgUserDocument } from '../../schemas/tg-user.schema';
@@ -303,14 +304,7 @@ export class TeachingService {
       return cached.data;
     }
 
-    // Собираем все понедельники в диапазоне
-    const mondays: string[] = [];
-    let curMonday = mondayOf(from);
-    const endMonday = mondayOf(to);
-    while (curMonday <= endMonday) {
-      mondays.push(curMonday);
-      curMonday = addDays(curMonday, 7);
-    }
+    const mondays = weekStartsBetween(from, to);
 
     // Получаем преподавателей
     let teachers = await this.listAllTeachers();
@@ -321,46 +315,15 @@ export class TeachingService {
       teachers = teachers.filter((t) => t.subjects.includes(params.subject as never));
     }
 
-    const WEEKDAY_NAMES = [
-      'Понедельник',
-      'Вторник',
-      'Среда',
-      'Четверг',
-      'Пятница',
-      'Суббота',
-      'Воскресенье',
-    ];
-
-    // Собираем недели для каждого преподавателя
-    const allSlots: PublicFreeSlot[] = [];
-
-    await Promise.all(
+    // Свободные окна каждого преподавателя — недели грузим параллельно
+    const perTeacher = await Promise.all(
       teachers.map(async (teacher) => {
         const teacherObjId = new Types.ObjectId(teacher.id);
-        const weeks = await Promise.all(
-          mondays.map((m) => this.buildWeek(teacherObjId, m)),
-        );
-
-        for (const weekSlots of weeks) {
-          for (const s of weekSlots) {
-            if (s.status === 'free' && s.date >= from && s.date <= to) {
-              const wd = weekdayOf(s.date);
-              allSlots.push({
-                date: s.date,
-                weekday: wd,
-                weekdayName: WEEKDAY_NAMES[wd] ?? '',
-                startTime: s.startTime,
-                endTime: s.endTime,
-                teacherId: teacher.id,
-                teacherName: teacher.name,
-                teacherUsername: teacher.username,
-                subjects: teacher.subjects,
-              });
-            }
-          }
-        }
+        const weeks = await Promise.all(mondays.map((m) => this.buildWeek(teacherObjId, m)));
+        return freeSlotsOfTeacher(teacher, weeks, from, to);
       }),
     );
+    const allSlots = perTeacher.flat();
 
     // Сортировка слотов: по дате, времени начала и имени учителя
     allSlots.sort(
