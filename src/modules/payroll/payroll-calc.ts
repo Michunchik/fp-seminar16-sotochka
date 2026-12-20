@@ -1,3 +1,5 @@
+import { frequenciesBy, sumBy } from '../../common/fp';
+
 /** Статусы занятия в мини-приложении. В выплату идут только проведённые. */
 export type LessonStatus = 'planned' | 'conducted' | 'trial_conducted' | 'cancelled' | 'rescheduled';
 
@@ -25,36 +27,41 @@ export interface PayrollSummary {
   planned: number;
 }
 
-/** Итоги по строкам ведомости — те же правила, что на экране «Зарплата» в мини-приложении. */
+type StatusBucket = 'conducted' | 'trial' | 'cancelled' | 'rescheduled' | 'planned';
+
+/** В какую графу итогов попадает занятие; всё незнакомое считается запланированным. */
+const statusBucket = (status: string): StatusBucket =>
+  status === 'conducted'
+    ? 'conducted'
+    : status === 'trial_conducted'
+      ? 'trial'
+      : status === 'cancelled' || status === 'rescheduled'
+        ? status
+        : 'planned';
+
+const payout = (it: PayrollLine) => it.payoutAmount;
+
+/**
+ * Итоги по строкам ведомости — те же правила, что на экране «Зарплата» в мини-приложении.
+ * Собранная функция №3: filter (в выплату) → filter (оплачено / нет) → sumBy, плюс frequenciesBy по статусам.
+ */
 export function summarize(items: PayrollLine[]): PayrollSummary {
-  const s: PayrollSummary = {
-    totalPayout: 0,
-    paidAmount: 0,
-    unpaidAmount: 0,
-    totalMinutes: 0,
-    totalHours: 0,
+  const countable = items.filter((it) => isCountable(it.lessonStatus));
+  const totalMinutes = sumBy(countable, (it) => it.durationMinutes);
+  const byStatus = frequenciesBy(items, (it) => statusBucket(it.lessonStatus));
+  return {
+    totalPayout: sumBy(countable, payout),
+    paidAmount: sumBy(countable.filter((it) => it.isPaid), payout),
+    unpaidAmount: sumBy(countable.filter((it) => !it.isPaid), payout),
+    totalMinutes,
+    totalHours: Math.round((totalMinutes / 60) * 10) / 10,
     totalLessons: items.length,
-    conducted: 0,
-    trial: 0,
-    cancelled: 0,
-    rescheduled: 0,
-    planned: 0,
+    conducted: byStatus.conducted ?? 0,
+    trial: byStatus.trial ?? 0,
+    cancelled: byStatus.cancelled ?? 0,
+    rescheduled: byStatus.rescheduled ?? 0,
+    planned: byStatus.planned ?? 0,
   };
-  for (const it of items) {
-    if (isCountable(it.lessonStatus)) {
-      s.totalPayout += it.payoutAmount;
-      s.totalMinutes += it.durationMinutes;
-      if (it.isPaid) s.paidAmount += it.payoutAmount;
-      else s.unpaidAmount += it.payoutAmount;
-    }
-    if (it.lessonStatus === 'conducted') s.conducted += 1;
-    else if (it.lessonStatus === 'trial_conducted') s.trial += 1;
-    else if (it.lessonStatus === 'cancelled') s.cancelled += 1;
-    else if (it.lessonStatus === 'rescheduled') s.rescheduled += 1;
-    else s.planned += 1;
-  }
-  s.totalHours = Math.round((s.totalMinutes / 60) * 10) / 10;
-  return s;
 }
 
 export type PeriodKey = 'month' | 'p1_11_25' | 'p2_26_10' | 'full_cycle_26_25' | 'custom';
