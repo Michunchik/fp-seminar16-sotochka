@@ -7,6 +7,7 @@ import { TelegramLink, TelegramLinkDocument } from '../../schemas/telegram-link.
 import { TgSchedule, TgScheduleDocument } from '../../schemas/tg-schedule.schema';
 import { TgUser, TgUserDocument } from '../../schemas/tg-user.schema';
 import { UserDocument } from '../../schemas/user.schema';
+import { groupBy } from '../../common/fp';
 import { calculateLessonPayout, lessonDuration, resolveRange, resolveRate, summarize } from './payroll-calc';
 
 type RangeQuery = { period?: string; month?: string; from?: string; to?: string };
@@ -147,10 +148,9 @@ export class PayrollService {
     const teachers = await this.tgUserModel.find({ role: 'teacher' }).select('fullName firstName lastName username rates').lean().exec();
     const items = await this.lines(teachers as never, range.from, range.to);
 
-    const by = new Map<string, typeof items>();
-    items.forEach((i) => by.set(i.teacherTgId, [...(by.get(i.teacherTgId) ?? []), i]));
+    const by = groupBy(items, (i) => i.teacherTgId);
 
-    const ids = [...by.keys()];
+    const ids = Object.keys(by);
     const links = ids.length ? await this.linkModel.find({ telegramUserId: { $in: ids } }).select('telegramUserId platformUserId').lean().exec() : [];
     const platformOf = new Map(links.map((l) => [l.telegramUserId, String(l.platformUserId)]));
     const nameOf = new Map(teachers.map((t) => [String(t._id), displayName(t)]));
@@ -160,7 +160,7 @@ export class PayrollService {
         telegramUserId: id,
         platformUserId: platformOf.get(id) ?? null,
         name: nameOf.get(id) || 'Без имени',
-        summary: summarize(by.get(id)!),
+        summary: summarize(by[id]),
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 
