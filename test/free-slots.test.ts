@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { addDays, mondayOf, weekdayOf } from '../src/common/week';
-import { freeSlotsOfTeacher, weekStartsBetween } from '../src/modules/teaching/free-slots';
+import { freeSlotsOfTeacher, summarizeBySubject, weekStartsBetween } from '../src/modules/teaching/free-slots';
 import type { WeekSlot } from '../src/modules/teaching/teaching.service';
 
 const teacher = { id: 't1', name: 'Анна', username: 'anna', subjects: ['math', 'physics'] };
@@ -53,4 +53,39 @@ test('freeSlotsOfTeacher: только свободные и в диапазон
   assert.deepEqual(got, legacySlots(teacher, weeks, '2026-12-01', '2026-12-12'));
   assert.deepEqual(got.map((s) => s.date), ['2026-12-01', '2026-12-08', '2026-12-12']);
   assert.equal(got[0].weekdayName, 'Вторник');
+});
+
+function legacyBySubject(allSlots: { date: string; teacherId: string; subjects: string[] }[]) {
+  const bySubject: Record<string, { subject: string; freeSlotsCount: number; dates: string[]; teachersCount: number }> = {};
+  for (const slot of allSlots) {
+    for (const sub of slot.subjects) {
+      if (!bySubject[sub]) {
+        bySubject[sub] = { subject: sub, freeSlotsCount: 0, dates: [], teachersCount: 0 };
+      }
+      bySubject[sub].freeSlotsCount += 1;
+      if (!bySubject[sub].dates.includes(slot.date)) {
+        bySubject[sub].dates.push(slot.date);
+      }
+    }
+  }
+  for (const sub of Object.keys(bySubject)) {
+    const teachersForSub = new Set(allSlots.filter((s) => s.subjects.includes(sub)).map((s) => s.teacherId));
+    bySubject[sub].teachersCount = teachersForSub.size;
+    bySubject[sub].dates.sort();
+  }
+  return bySubject;
+}
+
+test('summarizeBySubject совпадает со старыми циклами, включая порядок ключей', () => {
+  const boris = { id: 't2', name: 'Борис', username: null, subjects: ['physics', 'chemistry'] };
+  const slots = [
+    ...freeSlotsOfTeacher(teacher, [[slot('2026-12-03', 'free'), slot('2026-12-01', 'free'), slot('2026-12-03', 'free', '12:00')]], '2026-12-01', '2026-12-31'),
+    ...freeSlotsOfTeacher(boris, [[slot('2026-12-02', 'free'), slot('2026-12-03', 'free')]], '2026-12-01', '2026-12-31'),
+  ];
+  const got = summarizeBySubject(slots);
+  const want = legacyBySubject(slots);
+  assert.deepEqual(got, want);
+  assert.deepEqual(Object.keys(got), Object.keys(want));
+  assert.deepEqual(got.physics, { subject: 'physics', freeSlotsCount: 5, dates: ['2026-12-01', '2026-12-02', '2026-12-03'], teachersCount: 2 });
+  assert.deepEqual(summarizeBySubject([]), {});
 });

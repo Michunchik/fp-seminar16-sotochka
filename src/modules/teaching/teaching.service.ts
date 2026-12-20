@@ -2,7 +2,8 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { addDays, isDate, isTime, mondayOf, overlaps, todayISO, toMinutes, weekDates, weekdayOf } from '../../common/week';
-import { freeSlotsOfTeacher, weekStartsBetween } from './free-slots';
+import { groupBy, uniq } from '../../common/fp';
+import { freeSlotsOfTeacher, summarizeBySubject, weekStartsBetween } from './free-slots';
 import { ALL_SUBJECTS } from '../../schemas/subject.enum';
 import { TelegramLink, TelegramLinkDocument } from '../../schemas/telegram-link.schema';
 import { TgUser, TgUserDocument } from '../../schemas/tg-user.schema';
@@ -334,11 +335,7 @@ export class TeachingService {
     );
 
     // Группировка по датам
-    const byDate: Record<string, PublicFreeSlot[]> = {};
-    for (const slot of allSlots) {
-      if (!byDate[slot.date]) byDate[slot.date] = [];
-      byDate[slot.date].push(slot);
-    }
+    const byDate = groupBy(allSlots, (slot) => slot.date);
 
     // Группировка по преподавателям
     const byTeacher = teachers
@@ -356,35 +353,9 @@ export class TeachingService {
       .filter((t) => t.freeSlotsCount > 0);
 
     // Группировка по предметам
-    const bySubject: Record<
-      string,
-      { subject: string; freeSlotsCount: number; dates: string[]; teachersCount: number }
-    > = {};
+    const bySubject = summarizeBySubject(allSlots);
 
-    for (const slot of allSlots) {
-      for (const sub of slot.subjects) {
-        if (!bySubject[sub]) {
-          bySubject[sub] = { subject: sub, freeSlotsCount: 0, dates: [], teachersCount: 0 };
-        }
-        bySubject[sub].freeSlotsCount += 1;
-        if (!bySubject[sub].dates.includes(slot.date)) {
-          bySubject[sub].dates.push(slot.date);
-        }
-      }
-    }
-
-    // Подсчет уникальных учителей по предметам
-    for (const sub of Object.keys(bySubject)) {
-      const teachersForSub = new Set(
-        allSlots.filter((s) => s.subjects.includes(sub)).map((s) => s.teacherId),
-      );
-      bySubject[sub].teachersCount = teachersForSub.size;
-      bySubject[sub].dates.sort();
-    }
-
-    const uniqueSubjects = Array.from(
-      new Set(allSlots.flatMap((s) => s.subjects)),
-    ).sort();
+    const uniqueSubjects = uniq(allSlots.flatMap((s) => s.subjects)).sort();
 
     const response: FreeSlotsSnapshotResponse = {
       updatedAt: new Date().toISOString(),

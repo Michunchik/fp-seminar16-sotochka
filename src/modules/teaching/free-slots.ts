@@ -3,7 +3,7 @@
  * Только расчёты: ни базы, ни кеша, ни времени «сейчас» — всё приходит аргументами.
  */
 import { addDays, mondayOf, weekdayOf } from '../../common/week';
-import { iterateWhile } from '../../common/fp';
+import { groupBy, iterateWhile, mapValues, pluck, uniq } from '../../common/fp';
 import type { PublicFreeSlot, WeekSlot } from './teaching.service';
 
 const WEEKDAY_NAMES = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
@@ -43,3 +43,28 @@ export const freeSlotsOfTeacher = (
   from: string,
   to: string,
 ): PublicFreeSlot[] => weeks.flat().filter(isFreeWithin(from, to)).map(toPublicSlot(teacher));
+
+export interface SubjectSummary {
+  subject: string;
+  freeSlotsCount: number;
+  dates: string[];
+  teachersCount: number;
+}
+
+/**
+ * Собранная функция №2: сводка свободных окон по предметам.
+ * окна → concatMap (окно на каждый его предмет) → groupBy (предмет) → mapValues (сводка группы)
+ */
+export function summarizeBySubject(slots: readonly PublicFreeSlot[]): Record<string, SubjectSummary> {
+  const slotPerSubject = slots.flatMap((slot) => slot.subjects.map((subject) => ({ subject, slot })));
+  const groups = groupBy(slotPerSubject, (pair) => pair.subject);
+  return mapValues(groups, (pairs, subject) => {
+    const subjectSlots = pluck(pairs, 'slot');
+    return {
+      subject,
+      freeSlotsCount: subjectSlots.length,
+      dates: uniq(pluck(subjectSlots, 'date')).sort(),
+      teachersCount: uniq(pluck(subjectSlots, 'teacherId')).length,
+    };
+  });
+}
